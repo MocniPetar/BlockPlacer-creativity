@@ -419,3 +419,6 @@ FodyWeavers.xsd
 
 # Ignore node modules (if the projects has any)
 node_modules/
+
+# Ignore system files
+.DS_Store

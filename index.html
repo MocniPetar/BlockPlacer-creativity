@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8">
+		<title>Movable_N_Hoverable_Element</title>
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<link rel="stylesheet" href="./style.css">
+		<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=close" />
+		<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+		<script src="./script.js"></script>
+	</head>
+	<body>
+		<div id='create-card'>
+			<div class='card-header'></div>
+			<div id='close-card'>
+				<div class="material-symbols-outlined">close</div>
+			</div>
+			<div class='card-body'>
+				<p> Select color </p>
+				<input type="color" id="colorpicker" value="#0000ff">
+				<button id='add-square'> Add </button>
+			</div>
+		</div>
+		<div id='mouse-position'>
+			<div id='x-position' style="user-select: none;">x: n/a</div>
+			<div id='y-position' style="user-select: none;">y: n/a</div>
+		</div>
+		<main class="game-area">
+		</main>
+		<div id='options'>
+			<button id='reset'> Reset </button>
+			<button id='add'> Add </button>
+			<div id='square-container'>
+				<div class='pickable-square' style="background: #1F52BA;"></div>
+				<div class='pickable-square' style="background: #F37D09;"></div>
+				<div class='pickable-square' style="background: #6EDA14;"></div>
+				<div class='pickable-square' style="background: #B32DCE;"></div>
+				<div class='pickable-square' style="background: #8A601B;"></div>
+				<div class='pickable-square' style="background: #D93310;"></div>
+				<div class='pickable-square' style="background: #3FAEF7;"></div>
+				<div class='pickable-square' style="background: #DFEB18;"></div>
+				<div class='pickable-square' style="background: #AD882F;"></div>
+				<div class='pickable-square' style="background: #16B66A;"></div>
+			</div>
+		</div>
+	</body>
+</html>
