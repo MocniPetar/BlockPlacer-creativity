@@ -7,6 +7,7 @@ let createCard = null;
 let squareContainer = null;
 let elementWorldInfo = null;
 let cardWorldInfo = null;
+let selectedList = [];
 
 // Booleans
 let movingSquare = false;
@@ -22,6 +23,7 @@ function moveSquare(event, grabbedElement)
 	event = event || window.event;
 	let w = grabbedElement.width();
   	let h = grabbedElement.height();
+	let squareDesc = null;
 
 	elementPosition = {
 		x: event.pageX,
@@ -30,6 +32,8 @@ function moveSquare(event, grabbedElement)
 
 	if (movingSquare) 
 	{
+
+		// Needs to be changed
 		if (!isInsideGameArea && elementPosition.x < gameArea.width()) 
 		{
 			isInsideGameArea = true;
@@ -38,20 +42,55 @@ function moveSquare(event, grabbedElement)
 
 		if (isInsideGameArea) 
 		{
-			if (elementPosition.x > gameArea.width() - 20)
-				elementPosition.x = gameArea.width() - 20;
+			if (elementPosition.x > gameArea.width() - 25)
+				elementPosition.x = gameArea.width() - 25;
 
-			if (elementPosition.x < w - 10)
-				elementPosition.x = w - 10;
+			if (elementPosition.x < w - 15)
+				elementPosition.x = w - 15;
 
-			if (elementPosition.y > gameArea.height() - 10)
-				elementPosition.y = gameArea.height() - 10;
+			if (elementPosition.y > gameArea.height() - 20)
+				elementPosition.y = gameArea.height() - 20;
 
-			if (elementPosition.y < h)
-				elementPosition.y = h;
+			if (elementPosition.y < h - 10)
+				elementPosition.y = h - 10;
+
+			if (selectedList.length > 1) {
+				selectedList.forEach(square => {
+					if (square != grabbedElement) {
+						squareDesc = square[0].getBoundingClientRect();
+						if (((elementPosition.x + w - 10) > squareDesc.x && (elementPosition.x - w*0.5) < (squareDesc.x + squareDesc.width))
+							 && ((elementPosition.y + h - 10) > squareDesc.y && (elementPosition.y - h*0.5) < (squareDesc.y + squareDesc.height))) {
+							
+							if ((elementPosition.x + w - 10) > squareDesc.x)
+								console.log("On the left side")
+
+							if ((elementPosition.x - w*0.5) < (squareDesc.x + squareDesc.width))
+								console.log("On the right side")
+
+							if ((elementPosition.y + h - 10) > squareDesc.y)
+								console.log("On the top side")
+
+							if ((elementPosition.y - h*0.5) < (squareDesc.y + squareDesc.height))
+								console.log("On the bottom side")
+
+							// if ((elementPosition.x + w - 10) > squareDesc.x)
+							// 	elementPosition.x = squareDesc.x - 5;
+
+							// if ((elementPosition.x - w*0.5) < (squareDesc.x + squareDesc.width))
+							// 	elementPosition.x = squareDesc.x + squareDesc.width + 5;
+
+							// if ((elementPosition.y + h - 10) > squareDesc.y)
+							// 	elementPosition.y = squareDesc.y - 5;
+
+							// if ((elementPosition.y - h*0.5) < (squareDesc.y + squareDesc.height))
+							// 	elementPosition.y = squareDesc.y + squareDesc.height + 5;
+						}
+					}
+				});
+			}
 		}
 
-		grabbedElement.offset({ top: elementPosition.y - elementWorldInfo.height, left: elementPosition.x-elementWorldInfo.width });
+		grabbedElement.offset({ top: elementPosition.y - elementWorldInfo.height, left: elementPosition.x - elementWorldInfo.width });
 
 		x_position.text("x: " + event.pageX);
 		y_position.text("y: " + event.pageY);
@@ -111,6 +150,8 @@ function createInstanceOfSquare(backgroundColor)
 			movingSquare = false;
 		}
 	});
+
+	selectedList.push(square);
 }
 
 function createPickable(backgroundColor)
