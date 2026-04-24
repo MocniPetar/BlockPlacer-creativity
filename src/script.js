@@ -4,6 +4,10 @@
 let lastTime = 0;
 let animationId = 0;
 const mouse = { x: 0, y: 0 };
+let pickedSquare = false;
+let placedSquare = false;
+let isInsideGameArea = false;
+let movingSquare = false;
 // --------------------- ------------- --------------------- // end
 
 // --------------------- old variables --------------------- // start
@@ -22,9 +26,7 @@ let colorOfPickedSquare = null;
 
 // Booleans
 
-let movingSquare = false;
 let movingCreateCard = false;
-let isInsideGameArea = false;
 
 // Other
 
@@ -127,45 +129,6 @@ function moveCreateCard(event, grabbedElement)
 	}
 }
 
-// --------------------- createInstanceOfSquare() with the current code is not usefull, change it for the new logic --------------------- //
-function createInstanceOfSquare(backgroundColor) 
-{
-	let square = $("<div class='square' id='" + counter + "'></div>");
-	square.css({
-		'background': backgroundColor
-	});
-	counter++;
-	movingSquare = true;
-	square[0].focus();
-	moveSquare(null, square);
-	$("body").append(square);
-
-	square.on({
-		'mousemove': function (event) {
-			moveSquare(event, square);
-		},
-		'mouseleave': function (event) {
-			movingSquare = false;
-		},
-		'mousedown': function (event) {
-			event.stopPropagation();
-			movingSquare = true;
-		},
-		'mouseup': function (event) {
-			movingSquare = false;
-		}
-	});
-
-	selectedList.push(square);
-}
-
-// --------------------- showPickedSquare() with the current code is not usefull, change it for the new logic --------------------- //
-function showPickedSquare(mouseevent) {
-	pickedSquareElement.css({
-		'display': 'block'
-	});
-}
-
 // --------------------- createPickable() with the current code is not usefull, change it for the new logic --------------------- //
 function createPickable(backgroundColor)
 {
@@ -238,9 +201,56 @@ function setupOptions()
 
 // Below is the new game logic for my web game, regarding this code everything new will be made using it
 
+function placeSquare() 
+{
+	let square = $("<div class='square' id='" + counter + "'></div>");
+	square.css({
+		'background': colorOfPickedSquare
+	});
+	square.offset({ top: mouse.y - elementWorldInfo.height - 30, left: mouse.x - elementWorldInfo.width - 30});
+	counter++;
+	gameArea.append(square);
+
+	square.on({
+		'mousedown': function (event) {
+			movingSquare = true;
+			selectedSquare = $(this);
+		},
+		'mouseup': function (event) {
+			movingSquare = false;
+			selectedSquare = null;
+		}
+	});
+
+	// selectedList.push(square);
+}
+
+function showPickedSquare() {
+	pickedSquareElement.css({
+		'display': 'block',
+		'outline': '4px solid ' + colorOfPickedSquare
+	});
+}
+
+function hidePickedSquare() {
+	pickedSquareElement.css({
+		'display': 'none'
+	});
+	pickedSquare = false;
+}
+
 function movePickedSquare() 
 {
-	pickedSquareElement.offset({ top: mouse.y - elementWorldInfo.height, left: mouse.x - elementWorldInfo.width });
+	// -30 should be reapled with squareOffsetX and squareOffsetY which are equal to:
+	//	squareOffsetX = square.Width/2
+	//	squareOffsetY = square.Height/2
+
+	pickedSquareElement.offset({ top: mouse.y - elementWorldInfo.height - 30, left: mouse.x - elementWorldInfo.width - 30 });
+}
+
+function moveSquare() 
+{
+	selectedSquare.offset({ top: mouse.y - elementWorldInfo.height - 30, left: mouse.x - elementWorldInfo.width - 30 });
 }
 
 function gameLoop(timestamp) 
@@ -250,8 +260,6 @@ function gameLoop(timestamp)
 
 	update(deltaTime);
 	render();
-
-	console.log("Loop started");
 
 	animationId = requestAnimationFrame(gameLoop);
 }
@@ -265,7 +273,24 @@ function stopLoop()
 function update(deltaTime) 
 {
 	// Update game logic
-	movePickedSquare();
+
+	if (pickedSquare) 
+	{
+		movePickedSquare();
+	}
+
+	if (movingSquare) 
+	{
+		moveSquare();
+	}
+
+	if (isInsideGameArea) 
+	{
+		hidePickedSquare();
+		placeSquare();
+		isInsideGameArea = false;
+	}
+
 }
 
 function render() 
@@ -277,7 +302,7 @@ window.onload = (event) => {
 	x_position = $("#x-position");
 	y_position = $("#y-position");
 
-	gameArea = $("main");
+	gameArea = $(".game-area");
 	squareContainer = $("#square-container");
 	createCard = $("#create-card");
 	pickedSquareElement = $("#placeholder");
@@ -289,24 +314,32 @@ window.onload = (event) => {
 		mouse.x = e.clientX;
 		mouse.y = e.clientY;
 	});
+
+	gameArea.on({
+		'mousedown': function() {
+			isInsideGameArea = pickedSquare ? true : false;
+		}
+	});
+
+	$(".pickable-square").on({
+		'mousedown': function (event) {
+			colorOfPickedSquare = $(this).css('background-color');
+			showPickedSquare();
+			pickedSquare = true;
+		}
+	});
+
+	// Stoping the game loop
 	$(document).on("keypress", function(e) {
 		stopLoop();
 	});
+
 	requestAnimationFrame(gameLoop);
 
 	// pickedSquareElement.on({
 	// 	'mouseover': function (event) {
 	// 		movePickedSquare(event);
 	// 		console.log("Hello");
-	// 	}
-	// });
-
-	// $(".pickable-square").on({
-	// 	'mousedown': function (event) {
-	// 		// isInsideGameArea = false;
-	// 		// createInstanceOfSquare($(this).css('background-color'));
-	// 		colorOfPickedSquare = $(this).css('background-color');
-	// 		showPickedSquare();
 	// 	}
 	// });
 
